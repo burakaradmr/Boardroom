@@ -1,0 +1,164 @@
+# Boardroom
+
+Codex, Claude ve Gemini'nin aynı gündemi tartıştığı, son kararı kullanıcının verdiği 3 boyutlu yerel toplantı odası.
+
+![Prova toplantısında Claude bir risk anlatıyor](docs/toplanti.jpg)
+
+![Gizli oylamanın toplam sonucu](docs/oylama.jpg)
+
+> Bu bir prototiptir. Windows için geliştirildi ve tek bilgisayarda denendi. Ekran görüntüleri hazır metinli Prova modundan alındı.
+
+## Fikir
+
+Tek bir modele sorulan soru tek bir bakış açısı getirir. Boardroom aynı soruyu üç farklı modele götürür ve birbirlerini hemen onaylamalarını zorlaştırmaya çalışır:
+
+1. **Bağımsız görüş.** İlk turda her model gündemi diğerlerini görmeden yanıtlar. Codex teknik uygulanabilirliğe, Claude risklere, Gemini kullanıcı deneyimine odaklanır.
+2. **İtiraz.** İkinci turda her model önceki bir iddiayı sorgular ve nasıl sınanacağını söyler.
+3. **Güncelleme.** Sonraki turlarda itirazlar değerlendirilir, öneriler netleşir.
+4. **Gizli oylama.** Modeller EVET, HAYIR veya ÇEKİMSER der. Ekranda ve tutanakta yalnızca toplamlar görünür.
+5. **Karar.** Kullanıcı sonucu yazar. Toplantı Markdown tutanağı olarak kaydedilir.
+
+## Açık soru
+
+**Bu tartışma, tek bir modele sormaktan gerçekten daha iyi karar üretiyor mu?** Bu henüz ölçülmedi. Planlanan deneme, aynı gündemleri hem kurula hem tek modele sorup yanıtları hangisinin kimden geldiğini bilmeyen kişilere puanlatmak.
+
+## Nasıl çalışıyor
+
+```mermaid
+flowchart LR
+  T["Tarayıcı<br>Three.js salon ve toplantı akışı"] -->|"yerel HTTP"| S["server.cjs<br>127.0.0.1:47328"]
+  S --> R["runner.cjs<br>her yanıt için ayrı süreç"]
+  R --> C["Codex CLI"]
+  R --> L["Claude Code"]
+  R --> G["Antigravity CLI<br>Gemini"]
+  S --> O["OMP<br>isteğe bağlı misafir modeller"]
+  S --> V["Supertonic, Vosk, Whisper<br>yerel ses"]
+  S --> K["kayitlar/<br>Markdown tutanak"]
+```
+
+| Dosya | Görevi |
+|---|---|
+| `public/meeting.js` | Tur, bağlam ve oylama kuralları |
+| `public/app.js` | Toplantı akışı ve arayüz |
+| `public/room.js`, `public/life.js` | 3B salon ve karakter hareketleri |
+| `server.cjs` | Yerel servis ve erişim kontrolü |
+| `cli.cjs` | CLI'ları PATH üzerinden bulma, kabuksuz çalıştırma, zaman aşımı, iptal ve süreç temizliği |
+| `runner.cjs` | Doğrudan çalıştırma veya isteğe bağlı Herdr |
+| `agent.cjs`, `agent-options.cjs` | Model çağrıları, salt okunur sınırlar ve model seçenekleri |
+| `connections.cjs` | Kurulum, giriş ve kota durumu |
+| `platform/` | Yalnızca Windows'ta çalışan Orca, Brave ve başlatıcı bağlantıları |
+| `studio.cjs` | Fold editörünün dosyalarını okuma, taslak ve kaydetme |
+
+## Kurulum
+
+Gerekenler: Node.js 22 veya üzeri ve WebGL 2 destekleyen bir tarayıcı. Hangi sistemlerde denendiği [aşağıda](#denenen-sistemler).
+
+```sh
+npm ci
+npm run setup
+npm start
+```
+
+`npm run setup` iki örnek avatarı kaynağından indirir ve özetlerini doğrular. Ardından http://127.0.0.1:47328 adresini açın.
+
+**Prova** modu model hesabı istemeden çalışır. Ses bileşenleri kurulu değilse altyazıyla devam eder.
+
+### Canlı toplantı
+
+Aşağıdaki CLI'lardan en az biri gerekir. Boardroom onları PATH üzerinden bulur ve her yanıt için ayrı bir süreç olarak çalıştırır.
+
+| Koltuk | Komut | Kurulum | Giriş |
+|---|---|---|---|
+| Codex | `codex` | `npm install -g @openai/codex` | `codex login` |
+| Claude | `claude` | `npm install -g @anthropic-ai/claude-code` | `claude auth login` |
+| Gemini | `agy` | [Antigravity CLI](https://antigravity.google/docs/getting-started/) | `agy login` |
+
+- İlk açılışta **Bağlantılar** penceresi hangi ajanın hazır olduğunu ve eksik olanın komutunu gösterir. Aynı pencere Yeni toplantı içinden de açılır.
+- Kurulu olmayan, girişi yapılmamış veya kotası dolmuş koltuk soluk görünür ve toplantıya çağrılmaz. Toplantı kalanlarla yapılır.
+- CLI'ların kendi oturumları kullanılır. Boardroom kimlik bilgilerini okumaz, kopyalamaz ve saklamaz.
+- Ajanlar geçici bir klasörde, araçları kapalı veya salt okunur çalışır. Gemini'de dosya yazma ve komut çalıştırma engellidir. Web araması ise ayarla kapatılamadığından yalnızca toplantı metninde yasaklanır. Yanıt 190 saniyede gelmezse ya da toplantı duraklatılırsa süreç, alt süreçleriyle birlikte kapatılır.
+- Yeni bir CLI kurduktan sonra sunucuyu yeni bir terminalden başlatın. Eski terminal yeni PATH'i görmez.
+
+Yazılan metinler bu sağlayıcılara gider ve hesap kotası kullanılır. Gizli bilgi eklemeyin.
+
+### Yerel ses (isteğe bağlı)
+
+```sh
+py -3.13 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+```
+
+Bu komutlar Windows içindir.
+
+- [Supertonic 3](https://huggingface.co/Supertone/supertonic-3) dosyalarını `voices/supertonic-3` içine koyun.
+- [Vosk](https://alphacephei.com/vosk/models) sayfasından `vosk-model-small-tr-0.3` modelini indirip `voices/vosk-model-small-tr-0.3` içine açın.
+
+### Ayarlar
+
+Ortam değişkeni olarak veya proje klasöründeki `.env` dosyasında verilir. `.env` depoya girmez.
+
+| Değişken | Etkisi |
+|---|---|
+| `BOARDROOM_RUNNER=herdr` | Ajanları doğrudan değil, kuruluysa Herdr terminallerinde çalıştırır. `hc` PATH üzerinde olmalıdır |
+| `BOARDROOM_CLAUDE=deepseek` | Claude koltuğunun varsayılanını DeepSeek yapar. `DEEPSEEK_API_KEY` gerekir |
+| `BOARDROOM_WHISPER_PYTHON` | Yerel Whisper için `openai-whisper` kurulu Python'un yolu. Verilmezse Whisper kapalıdır |
+| `BOARDROOM_FOLD_DIR` | Fold projesinin klasörü. Varsayılan: kullanıcı klasöründeki `Fold` |
+| `BOARDROOM_REMOTE_IP` | Sunucuyu ikinci bir adreste de açar, örneğin Tailscale. O adrese erişen cihazlar model kotanızı harcayabilir |
+| `BOARDROOM_REMOTE_HOSTS` | İzin verilen ek alan adları, virgülle ayrılır |
+
+## Avatarlar
+
+Odadaki üç karakterden ikisi depoda yoktur, çünkü yalnızca ticari olmayan kullanım için sunulmuşlardır.
+
+| Dosya | Koltuk | Kaynak | Koşul | Depoda |
+|---|---|---|---|---|
+| `avaturn.glb` | Codex | [Avaturn](https://avaturn.me) | Yalnızca ticari olmayan kullanım | Hayır |
+| `avatarsdk.glb` | Claude | [AvatarSDK](https://avatarsdk.com) | Yalnızca ticari olmayan kullanım | Hayır |
+| `mpfb.glb` | Gemini | [MPFB](https://static.makehumancommunity.org/mpfb.html) | CC0 | Evet |
+
+- `npm run setup` ilk iki dosyayı [TalkingHead](https://github.com/met4citizen/TalkingHead#readme) deposunun sabit bir sürümünden indirir, yaklaşık 26 MB. SHA-256 özeti uyuşmayan dosya kaydedilmez.
+- Komutu çalıştırarak dosyaları kendi bilgisayarınıza siz indirirsiniz. Koşullar TalkingHead belgelerinden aktarılmıştır. Kullanmadan önce sağlayıcıların güncel koşullarını kontrol edin.
+- Projeyi ticari amaçla kullanacaksanız bu iki avatarı indirmeyin, uygun lisanslı modellerle değiştirin.
+- Bu dosyaları depoya eklemeyin ve yeniden dağıtmayın. `.gitignore` ikisini de dışarıda tutar.
+- Salon iki dosya olmadan açılmaz.
+
+## Denenen sistemler
+
+| Sistem | Durum |
+|---|---|
+| Windows 11 | Geliştirildiği ve denendiği tek sistem |
+| macOS, Linux | **Denenmedi, desteklendiği söylenemez.** CLI bulma ve süreç kapatma kodunda bu sistemler için ayrı yollar var, ama hiç çalıştırılmadı |
+
+Orca, Brave ve yerel Fold penceresi bağlantıları ile `launcher.rs` yalnızca Windows içindir. Toplantı bunlara ihtiyaç duymaz.
+
+## Testler
+
+```sh
+npm test
+npm run test:connections
+npm run test:edge
+npm run test:desktop
+```
+
+`npm test` toplantı kurallarını ve süreç yönetimini sınar. `test:connections` sahte CLI'larla, Herdr olmadan baştan sona bir toplantı yapar. Tarayıcı testleri Edge üzerinde sahte yanıtlarla çalışır, model kalitesini ölçmez. `test:desktop` ayrıca kullanıcı klasöründe Fold projesini bekler.
+
+## Bilinen eksikler
+
+- Kurulun tek modele göre üstünlüğü ölçülmedi.
+- Yalnızca Windows ve Edge ile denendi.
+- Sunucu Görev Yöneticisi'nden zorla kapatılırsa o anda yanıt yazan CLI süreci kendi işi bitene kadar açık kalabilir.
+- Fold, Orca ve Brave bağlantıları geliştiricinin bilgisayarına göre yazıldı. Fold deposu bu projede yoktur.
+- `public/app.js` çok fazla işi birlikte taşıyor, bölünmesi gerekiyor.
+
+Ayrıntılı kullanım: [Kullanim.md](Kullanim.md). Arayüz derlemesi: [UI-Kurulum.md](UI-Kurulum.md).
+
+## Kaynaklar ve lisanslar
+
+- **Kod:** Henüz açık kaynak lisansı seçilmedi. Tüm hakları saklıdır.
+- **Avaturn ve AvatarSDK avatarları:** Depoda yer almaz. Koşullar için [Avatarlar](#avatarlar) bölümüne bakın.
+- **MPFB avatarı:** TalkingHead örneğinden uyarlandı, CC0.
+- **Mobilya, bitki ve ceviz dokusu:** [Poly Haven](https://polyhaven.com/license), CC0.
+- **Traverten dokusu:** [ambientCG Travertine009](https://ambientcg.com/view?id=Travertine009), [CC0](https://docs.ambientcg.com/license/). Taş plaka düzenine ve oda tonuna uyarlandı.
+- **Manhattan ve kütüphane görselleri:** OpenAI görsel modeliyle üretildi. Gece manzaraları bunlardan Google Nano Banana ile düzenlendi.
+- **Three.js, React ve diğer paketler:** Kendi lisansları geçerlidir.
+- Codex, Claude, Gemini, Brave, Orca ve diğer adlar ile logolar sahiplerine aittir. Bu proje onlarla bağlantılı değildir.

@@ -1,0 +1,553 @@
+﻿.dos {
+  --acc: hsl(var(--hue) 90% 49%);
+  --soft: hsl(var(--hue) 90% 52%/0.14);
+  --tb: #eef0f4d9;
+  --glass: #f6f7f9ee;
+  --win: #fafafb;
+  --bar: #f1f2f4;
+  --muted: #191a1d99;
+  --bd: #00000017;
+  --hover: #00000010;
+  --card: #ffffffbf;
+  --tint: #00000006;
+  color: #191a1d;
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+.dos[data-dark="true"] {
+  --acc: hsl(var(--hue) 95% 66%);
+  --tb: #18191ddc;
+  --glass: #222328ee;
+  --win: #1e1f23;
+  --bar: #26272c;
+  --muted: #f1f2f499;
+  --bd: #ffffff18;
+  --hover: #ffffff16;
+  --card: #ffffff0b;
+  --tint: #ffffff06;
+  color: #f1f2f4;
+  color-scheme: dark;
+}
+.dos * {
+  border-color: var(--bd);
+  scrollbar-color: var(--muted) transparent;
+  scrollbar-width: thin;
+}
+.dos button {
+  cursor: default;
+  transition: background-color 0.14s;
+}
+.dos button:disabled {
+  opacity: 0.48;
+}
+.dos button:focus-visible {
+  outline: 2px solid var(--acc);
+  outline-offset: -2px;
+}
+.dos h2 {
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+}
+.dos-icon {
+  box-shadow:
+    inset 0 1px 0 #ffffff75,
+    inset 0 -2px 3px #0002,
+    0 2px 5px #17286644;
+}
+.dos-icon svg {
+  filter: drop-shadow(0 1px 1px #0003);
+}
+.dos-shortcut {
+  font-weight: 500;
+  text-shadow: 0 0 6px white;
+  border: 1px solid transparent;
+}
+.dos-shortcut:hover,
+.dos-shortcut[aria-pressed="true"] {
+  background: #ffffff50;
+  border-color: #ffffffc0;
+}
+.dos[data-dark="true"] .dos-shortcut {
+  text-shadow: 0 1px 3px #111;
+  color: white;
+}
+.dos-window,
+.dos-fly,
+.dos-glass {
+  box-shadow:
+    0 24px 60px -12px #0004,
+    0 8px 18px -6px #0002;
+  animation: dos-open 0.2s ease-out;
+}
+.dos-window {
+  background: var(--win);
+}
+.dos-window[data-active="false"] {
+  box-shadow: 0 8px 24px -8px #0004;
+}
+.dos-window[data-active="false"] header span {
+  opacity: 0.76;
+}
+.dos-window header button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 100%;
+}
+.dos-window header button:hover,
+.dos-btn:hover,
+.dos-menu button:hover,
+.dos footer button:hover,
+.dos footer button[aria-pressed="true"],
+.dos-btn[aria-pressed="true"] {
+  background: var(--hover);
+}
+.dos-window header button:last-child:hover {
+  background: #c42b1c;
+  color: white;
+}
+.dos-body {
+  container-type: inline-size;
+  touch-action: pan-y;
+}
+.dos-card,
+.dos-glass,
+.dos-fly {
+  border: 1px solid var(--bd);
+  border-radius: 9px;
+  background: var(--card);
+}
+.dos-btn,
+.dos-primary,
+.dos-menu button {
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 12px;
+}
+.dos-primary {
+  background: var(--acc);
+  color: #fff;
+  font-weight: 600;
+  padding: 7px 14px;
+}
+.dos-menu button {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 12px;
+  text-align: left;
+  padding: 9px 12px;
+}
+.dos-fly,
+.dos-glass {
+  background: var(--glass);
+  backdrop-filter: blur(32px);
+}
+.dos-fly {
+  position: absolute;
+  z-index: 400;
+  max-height: calc(100% - 64px);
+  overflow: auto;
+}
+.dos footer button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 40px;
+  min-width: 40px;
+  flex-shrink: 0;
+  gap: 8px;
+  border-radius: 6px;
+  padding: 0 7px;
+}
+.dos footer button:active svg {
+  transform: scale(0.9);
+}
+.dos footer .dos-search {
+  min-width: 182px;
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 20px;
+  background: var(--card);
+  color: var(--muted);
+  border: 1px solid var(--bd);
+  margin: 0 5px;
+  justify-content: flex-start;
+}
+.dos footer .overflow-x-auto {
+  scrollbar-width: none;
+}
+.wall-0 {
+  background: radial-gradient(
+    ellipse at 50% 60%,
+    #dbe8ff,
+    #c4d6f5 55%,
+    #a9bfe6
+  );
+}
+.wall-0 g {
+  mix-blend-mode: multiply;
+  filter: blur(3px);
+}
+.wall-0:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(ellipse 22% 26% at 50% 56%, #fffb, transparent);
+}
+[data-dark="true"] .wall-0 {
+  background: radial-gradient(
+    ellipse at 50% 60%,
+    #0d1a3a,
+    #070b18 60%,
+    #04060c
+  );
+}
+[data-dark="true"] .wall-0 g {
+  mix-blend-mode: screen;
+}
+.wall-1 {
+  background:
+    radial-gradient(ellipse at 4% 0, #bfacff, transparent 68%),
+    radial-gradient(ellipse at 95% 30%, #82f6de, transparent 60%),
+    linear-gradient(#eef1f8, #bbd6ff);
+}
+.wall-2 {
+  background: linear-gradient(#fff4e6, #fde1bf);
+}
+.wall-3 {
+  background:
+    linear-gradient(var(--bd) 1px, transparent 1px) 0 0/48px 48px,
+    linear-gradient(90deg, var(--bd) 1px, transparent 1px) 0 0/48px 48px,
+    radial-gradient(var(--soft), transparent),
+    var(--bar);
+}
+[data-dark="true"] :is(.wall-1, .wall-2) {
+  filter: brightness(0.45) saturate(1.65);
+}
+@keyframes dos-open {
+  from {
+    scale: 0.96;
+    opacity: 0;
+  }
+  to {
+    scale: 1;
+    opacity: 1;
+  }
+}
+@container (max-width:560px) {
+  .dos-split {
+    flex-direction: column;
+  }
+  .dos-wide {
+    display: none;
+  }
+  .dos-split > aside {
+    display: flex;
+    width: 100%;
+    overflow: auto;
+    border-right: 0;
+    border-bottom: 1px solid var(--bd);
+  }
+  .dos-split > aside button {
+    width: auto;
+    flex: 1;
+    justify-content: center;
+    padding: 6px;
+  }
+  .dos-split > div:first-child:not(.dos-card) {
+    width: 100%;
+    max-height: 38%;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dos * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* Boardroom MacBook */
+.desktop-tab,
+.native-bar,
+.native-bar form,
+.native-bar button,
+.native-start,
+.fold-tabs,
+.fold-tabs > div,
+.fold-tabs button,
+.fold-menu,
+.fold-status {
+  display: flex;
+  align-items: center;
+}
+.desktop-tab {
+  gap: 7px;
+  padding: 5px 9px;
+  border-radius: 6px;
+}
+.desktop-tab:hover,
+.desktop-tab[aria-pressed="true"] {
+  background: #ffffff18;
+}
+.native-tab,
+.fold-editor {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #181514;
+  color: #f5ede3;
+}
+.native-tab {
+  background: #15171b;
+  color: #f5f6fa;
+}
+.native-bar,
+.native-bar form {
+  gap: 8px;
+}
+.native-bar {
+  padding: 7px 12px;
+  background: #23252b;
+}
+.native-bar form {
+  flex: 1;
+  min-width: 0;
+}
+.native-bar input {
+  flex: 1;
+  min-width: 0;
+  background: #15161a;
+  border-radius: 22px;
+  padding: 7px 15px;
+  color: white;
+  user-select: text;
+}
+.native-bar button,
+.native-start button,
+.native-tab [role="alert"] button {
+  border-radius: 7px;
+  padding: 7px;
+  gap: 7px;
+}
+.native-bar .cast-button,
+.native-start button {
+  background: #f47934;
+  color: #1e130c;
+  font-weight: 600;
+  padding: 8px 13px;
+}
+.native-bar .cast-button[aria-pressed="true"] {
+  background: #98e1bd;
+}
+.native-tab [role="alert"] {
+  padding: 6px 15px;
+  color: #ffb285;
+  background: #381d17;
+}
+.native-view {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  background: #080808;
+}
+.native-view canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  outline: none;
+  touch-action: none;
+}
+.native-start {
+  position: absolute;
+  inset: 0;
+  justify-content: center;
+  flex-direction: column;
+  gap: 14px;
+  background: #17181d;
+  color: #bfbec7;
+}
+.native-start strong {
+  font: 600 26px "Segoe UI";
+  color: white;
+}
+.dos-window[aria-label="Fold"] {
+  color: #f5ede3;
+  --bar: #201d1c;
+  --win: #191514;
+  --hover: #ffffff12;
+  --bd: #403c38;
+  --muted: #aea49c;
+}
+.dos-window[aria-label="Fold"] > header {
+  background: #201d1c;
+  color: #f5ede3;
+}
+.dos-window[aria-label="Fold"] > header > span {
+  font-size: 18px;
+}
+.dos-window[aria-label="Fold"] > header > span > span:first-child {
+  width: 23px !important;
+  height: 23px !important;
+}
+.dos-window[aria-label="Fold"] > .dos-body {
+  overflow: visible;
+}
+.fold-editor {
+  font:
+    14px "Segoe UI",
+    sans-serif;
+}
+.fold-menu {
+  position: absolute;
+  left: 102px;
+  top: -39px;
+  height: 38px;
+  z-index: 7;
+}
+.fold-menu > button {
+  padding: 5px 10px;
+  border-radius: 4px;
+}
+.fold-menu button:hover,
+.fold-menu button[aria-expanded="true"],
+.fold-tabs button:hover {
+  background: #ffffff0f;
+}
+.fold-options.dos-fly {
+  top: 36px;
+  background: #292523;
+  border: 1px solid #514940;
+  min-width: 190px;
+  padding: 4px;
+  max-height: 330px;
+  box-shadow: 0 10px 22px #0006;
+}
+.fold-options button {
+  display: block;
+  width: 100%;
+  padding: 7px 12px;
+  text-align: left;
+}
+.fold-options input {
+  background: #161312;
+  padding: 7px;
+  user-select: text;
+}
+.fold-tabs {
+  height: 46px;
+  background: #131110;
+  gap: 4px;
+  padding: 7px 11px 0;
+  overflow: auto;
+  border-bottom: 1px solid #423d38;
+  scrollbar-width: thin;
+  flex-shrink: 0;
+}
+.fold-tabs > div {
+  background: #211e1d;
+  color: #aea49c;
+  border-radius: 8px 8px 0 0;
+  height: 100%;
+  flex-shrink: 0;
+}
+.fold-tabs button {
+  gap: 7px;
+  padding: 0 9px;
+  height: 100%;
+}
+.fold-tabs > div.selected {
+  background: #382d24;
+  box-shadow: inset 0 3px #ff882f;
+  color: #f5ede3;
+}
+.fold-tabs .selected svg {
+  color: #ff882f;
+}
+.fold-code {
+  flex: 1;
+  position: relative;
+  min-height: 0;
+  background: #191514;
+  overflow: hidden;
+}
+.fold-code pre,
+.fold-code textarea {
+  position: absolute;
+  inset: 0 0 0 64px;
+  width: calc(100% - 64px);
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  margin: 0;
+  padding: 7px 10px;
+  background: none;
+  font:
+    calc(17px * var(--fz))/calc(26px * var(--fz)) Consolas,
+    monospace;
+  letter-spacing: 0;
+  white-space: pre;
+  tab-size: 4;
+  font-variant-ligatures: none;
+  overflow: hidden;
+  scrollbar-gutter: stable;
+}
+.fold-code .fold-gutter {
+  left: 0;
+  width: 64px;
+  text-align: right;
+  color: #aea49c;
+  font-size: calc(14px * var(--fz));
+  scrollbar-gutter: auto;
+  padding-bottom: 30px;
+}
+.fold-code .fold-highlight {
+  color: #f5ede3;
+  pointer-events: none;
+}
+.fold-code textarea {
+  color: transparent;
+  caret-color: #ff882f;
+  overflow: auto;
+  resize: none;
+  outline: none;
+  user-select: text;
+}
+.fold-code textarea::selection {
+  background: #ff94394a;
+  color: transparent;
+}
+.fold-status {
+  font-size: 13px;
+  gap: 17px;
+  padding: 7px 16px;
+  background: #201d1c;
+  color: #aea49c;
+  border-top: 1px solid #403c38;
+}
+.fold-status [role="status"] {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: #f5ede3;
+}
+.fold-status i {
+  font-size: 9px;
+  margin-right: -9px;
+}
+@container (max-width:520px) {
+  .fold-menu {
+    left: 83px;
+  }
+  .fold-menu > button {
+    padding: 4px;
+    font-size: 12px;
+  }
+  .fold-status span:nth-last-child(-n + 4) {
+    display: none;
+  }
+}

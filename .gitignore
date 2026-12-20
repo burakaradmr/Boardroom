@@ -1,0 +1,22 @@
+/node_modules/
+/.venv/
+/voices/
+/kayitlar/
+/work/*
+!/work/.gitkeep
+/.impeccable/
+__pycache__/
+*.pyc
+*.log
+*.pdb
+*.opus-yedek
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+*.token
+# Ticari olmayan lisanslı avatarlar, npm run setup ile indirilir
+/public/avaturn.glb
+/public/avatarsdk.glb
+/Boardroom.exe

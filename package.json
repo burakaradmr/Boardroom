@@ -1,0 +1,43 @@
+{
+  "name": "boardroom",
+  "version": "0.1.0",
+  "description": "Codex, Claude ve Gemini ile aynı masada tartışılan 3 boyutlu yerel toplantı odası",
+  "main": "server.cjs",
+  "scripts": {
+    "setup": "node scripts/fetch-avatars.mjs",
+    "test": "node --test tests/meeting.test.mjs tests/runner.test.mjs",
+    "verify": "node verify.cjs",
+    "test:meeting": "node --test tests/meeting.test.mjs",
+    "test:connections": "node tests/connections-edge.cjs",
+    "test:desktop": "node tests/desktop-edge.cjs",
+    "test:edge": "node tests/meeting-edge.cjs",
+    "start": "node server.cjs",
+    "build": "tsc --noEmit && tailwindcss -i styles/loader.css -o public/loader-demo.css --minify && tsx scripts/build-loader.tsx && npm run build:desktop",
+    "build:desktop": "tailwindcss -i styles/globals.css -o public/desktop-utils.css --minify && esbuild scripts/desktop.tsx --bundle --minify --format=esm --outfile=public/desktop.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "UNLICENSED",
+  "dependencies": {
+    "clsx": "^2.1.1",
+    "html-to-image": "^1.11.13",
+    "lucide-react": "^1.94.0",
+    "playwright-core": "^1.66.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "tailwind-merge": "^3.7.3",
+    "three": "^0.180.0"
+  },
+  "private": true,
+  "devDependencies": {
+    "@tailwindcss/cli": "^4.3.5",
+    "@types/node": "^22.20.8",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "esbuild": "^0.28.2",
+    "prettier": "^3.10.3",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "^5.9.3"
+  }
+}

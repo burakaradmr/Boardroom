@@ -1,0 +1,10 @@
+﻿const fs=require('fs'),{chromium}=require('playwright-core')
+;(async()=>{
+ const b=await chromium.launch({channel:'msedge',headless:true})
+ const page=await b.newPage({viewport:{width:256,height:256}})
+ await page.setContent('<style>body{margin:0}svg{width:256px;height:256px}</style>'+fs.readFileSync('public/mark.svg','utf8').trim())
+ const png=await page.screenshot({omitBackground:true})
+ const h=Buffer.from([0,0,1,0,1,0,0,0,0,0,1,0,32,0,0,0,0,0,22,0,0,0])
+ h.writeUInt32LE(png.length,14)
+ fs.writeFileSync('Boardroom.ico',Buffer.concat([h,png]));await b.close()
+})()
