@@ -14,9 +14,9 @@ fn launch()->Result<(),String>{
  let base=env::current_exe().map_err(|e|e.to_string())?.parent().unwrap().to_path_buf();
  if !ready(){
  let node=PathBuf::from(env::var_os("ProgramFiles").unwrap()).join("nodejs/node.exe");
- let mut server=Command::new(node).current_dir(&base).arg(base.join("server.cjs")).creation_flags(0x08000000).spawn().map_err(|e|format!("Node.js başlatılamadı. {e}"))?;
+ let mut server=Command::new(node).current_dir(&base).arg(base.join("server").join("server.cjs")).creation_flags(0x08000000).spawn().map_err(|e|format!("Node.js başlatılamadı. {e}"))?;
  for _ in 0..25{sleep(Duration::from_millis(160));if ready(){break}if server.try_wait().ok().flatten().is_some(){break}}
- if !ready(){return Err("Salon açılamadı. 47328 bağlantı noktasını ve server.cjs dosyasını kontrol et.".into())}
+ if !ready(){return Err("Salon açılamadı. 47328 bağlantı noktasını ve server/server.cjs dosyasını kontrol et.".into())}
  }
  let edge=PathBuf::from(env::var_os("ProgramFiles(x86)").unwrap()).join("Microsoft/Edge/Application/msedge.exe");
  Command::new(edge).args(["--app=http://127.0.0.1:47328/","--start-maximized"]).spawn().map_err(|e|format!("Edge başlatılamadı. {e}"))?;

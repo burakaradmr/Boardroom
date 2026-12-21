@@ -6,7 +6,7 @@ function start(){
  const python=process.env.BOARDROOM_WHISPER_PYTHON // a Python with openai-whisper installed
  if(!python||!fs.existsSync(python)||!fs.existsSync(path.join(home,'.cache/whisper/large-v3.pt'))||Date.now()<failedUntil)return null
  if(!worker){
-  const child=spawn(python,['-u',path.resolve('room-asr.py')],{windowsHide:true,stdio:['pipe','pipe','ignore']})
+  const child=spawn(python,['-u',path.join(__dirname,'room-asr.py')],{windowsHide:true,stdio:['pipe','pipe','ignore']})
   const w=worker={child,pending:[]}
   const stop=()=>{
    if(worker===w){worker=null;failedUntil=Date.now()+60000}

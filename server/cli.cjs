@@ -12,7 +12,7 @@ const messages={
 }
 const fail=(code,message=messages[code])=>Object.assign(Error(message),{code})
 // Settings that belong to one computer live in a git-ignored .env file. Real environment variables win.
-function loadEnv(){try{process.loadEnvFile(path.join(__dirname,'.env'))}catch{}}
+function loadEnv(){try{process.loadEnvFile(path.join(__dirname,'..','.env'))}catch{}}
 function file(p){
  try{if(!fs.statSync(p).isFile())return false;if(!windows)fs.accessSync(p,fs.constants.X_OK);return true}catch{return false}
 }

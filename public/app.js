@@ -48,7 +48,7 @@ async function call(url,data,signal){
  if(url==='turn'&&agentPrefs[data.who])data={...data,settings:agentPrefs[data.who]}
  let res
  try{res=await fetch('/api/'+url,{method:'POST',headers:{'X-Room':document.querySelector('meta[name=room]').content},body:data instanceof Blob?data:JSON.stringify(data),signal})}
- catch(e){if(signal?.aborted)throw e;throw Error('Sunucuya ulaşılamadı. node server.cjs çalışıyor mu?')}
+ catch(e){if(signal?.aborted)throw e;throw Error('Sunucuya ulaşılamadı. node server/server.cjs çalışıyor mu?')}
  if(url==='voice'&&res.ok)return res.arrayBuffer()
  const j=await res.json().catch(()=>({error:'Sunucudan beklenmeyen yanıt ('+res.status+')'}))
  if(!res.ok||j.error)throw Object.assign(Error(j.error||'Bağlantı kurulamadı'),{code:j.code})

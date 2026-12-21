@@ -6,7 +6,7 @@ import {spawn} from 'node:child_process'
 import {once} from 'node:events'
 import {createRequire} from 'node:module'
 const require=createRequire(import.meta.url),root=path.resolve(import.meta.dirname,'..')
-const install=require('./fake/install.cjs'),cli=require('../cli.cjs'),agent=require('../agent.cjs')
+const install=require('./fake/install.cjs'),cli=require('../server/cli.cjs'),agent=require('../agents/agent.cjs')
 const all=install(),some=install(['codex','claude']),log=path.join(all.dir,'calls.log')
 const before={...process.env}
 const calls=()=>fs.existsSync(log)?fs.readFileSync(log,'utf8').trim().split('\n').map(s=>JSON.parse(s)):[]
@@ -71,7 +71,7 @@ test('Timeout and cancel stop the whole process tree',async()=>{
 })
 
 test('Connection check reports each seat without account details',async()=>{
- const connections=require('../connections.cjs')
+ const connections=require('../agents/connections.cjs')
  const states=async()=>Object.fromEntries(Object.entries((await connections.status(true)).agents).map(([k,v])=>[k,v.state]))
  assert.deepEqual(await states(),{codex:'ready',claude:'ready',gemini:'ready'})
  process.env.FAKE_CODEX='logout';process.env.FAKE_AGY='quota'
@@ -91,7 +91,7 @@ test('Connection check reports each seat without account details',async()=>{
 test('The server runs turns without Herdr, cleans up and stops abandoned models',async t=>{
  const base='http://127.0.0.1:47351',work=path.join(root,'work')
  const jobs=()=>fs.readdirSync(work).filter(f=>/^[0-9a-f]{8}-/.test(f)&&!f.includes('.')),old=new Set(jobs())
- const server=spawn(process.execPath,['server.cjs','--preview'],{cwd:root,windowsHide:true,env:{...process.env,BOARDROOM_PREVIEW_PORT:'47351',FAKE_AGY:'hang'}})
+ const server=spawn(process.execPath,['server/server.cjs','--preview'],{cwd:root,windowsHide:true,env:{...process.env,BOARDROOM_PREVIEW_PORT:'47351',FAKE_AGY:'hang'}})
  t.after(()=>server.kill())
  await once(server.stdout,'data')
  const key=/name="room" content="([^"]+)/.exec(await (await fetch(base)).text())[1]

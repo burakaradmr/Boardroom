@@ -1,19 +1,19 @@
 ﻿const http=require('node:http'),fs=require('node:fs'),p=require('node:path'),crypto=require('node:crypto'),zlib=require('node:zlib'),{promisify}=require('node:util'),exec=promisify(require('node:child_process').execFile),{pipeline}=require('node:stream'),gzip=promisify(zlib.gzip),gzCache=new Map()
 let gzSize=0
-process.chdir(__dirname)
+process.chdir(p.join(__dirname,'..'))
 const cli=require('./cli.cjs')
 cli.loadEnv()
-const runner=require('./runner.cjs'),connections=require('./connections.cjs'),python=cli.python(p.resolve('.venv')),ali=process.argv.includes('--alibaba')?require('./alibaba.cjs'):null,preview=!!ali||process.argv.includes('--preview'),port=ali?47330:preview?(Number(process.env.BOARDROOM_PREVIEW_PORT)||47329):47328,origin='http://127.0.0.1:'+port
+const runner=require('../agents/runner.cjs'),connections=require('../agents/connections.cjs'),python=cli.python(p.resolve('.venv')),ali=process.argv.includes('--alibaba')?require('../agents/alibaba.cjs'):null,preview=!!ali||process.argv.includes('--preview'),port=ali?47330:preview?(Number(process.env.BOARDROOM_PREVIEW_PORT)||47329):47328,origin='http://127.0.0.1:'+port
 const run=(exe,args,timeout=10000)=>exec(exe,args,{windowsHide:true,timeout,maxBuffer:5e6,encoding:'utf8'}).then(r=>r.stdout)
 const jobs=new Map(),key=crypto.randomBytes(24).toString('hex')
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
-const agentOptions=require('./agent-options.cjs')
+const agentOptions=require('../agents/agent-options.cjs')
 async function turn(req,res,d){
  d.settings=agentOptions.select(d.who,d.settings,!!ali)
  if(['flash','plus','max','deep','glm'].includes(d.who)){
   if(!d.prompt||typeof d.prompt!=='string'||d.prompt.length>16000||jobs.size>=4)throw Error('İstek uygun değil veya masa meşgul')
   const job=Symbol();jobs.set(job,true)
-  try{return await require('./alibaba.cjs').turn(d,res,jpeg)}finally{jobs.delete(job)}
+  try{return await require('../agents/alibaba.cjs').turn(d,res,jpeg)}finally{jobs.delete(job)}
  }
  if(!['codex','claude','gemini','eye','sense'].includes(d.who)||typeof d.prompt!=='string'||d.prompt.length>16000)throw Error('Geçersiz istek')
  if(jobs.size>=3)throw Error('Önce devam eden konuşmayı bitir.')
@@ -55,7 +55,7 @@ async function perceive(req,res,d){
   const file=p.resolve('work',crypto.randomUUID()+'.pcm')
   try{
    fs.writeFileSync(file,wav(d.audio).subarray(44))
-   const v=JSON.parse(await run(python,[p.resolve('listen.py'),file],40000))
+   const v=JSON.parse(await run(python,[p.resolve('speech/listen.py'),file],40000))
    return {soz:v.text||'',ton:'',gordum:'',via:'vosk'}
   }finally{fs.rmSync(file,{force:true})}
  }
@@ -75,7 +75,7 @@ async function perceive(req,res,d){
    const b=wav(d.audio),pcm=b.subarray(44),file=p.resolve('work',crypto.randomUUID()+'.pcm')
    try{
     fs.writeFileSync(file,pcm)
-    const v=JSON.parse(await run(python,[p.resolve('listen.py'),file],40000))
+    const v=JSON.parse(await run(python,[p.resolve('speech/listen.py'),file],40000))
     return {soz:String(v.text||'').trim(),ton:'',gordum:'',via:'vosk-fallback'}
    }finally{fs.rmSync(file,{force:true})}
   }
@@ -110,7 +110,7 @@ function voice(d,res){
  const job=soundQueue.then(async()=>{
  if(res.destroyed)throw Error('İstek iptal edildi')
  const file=p.resolve('work',crypto.randomUUID()+'.wav')
- try{await require('./speech.cjs').synthesize(d.voice,file,d.text);return fs.readFileSync(file)}
+ try{await require('../speech/speech.cjs').synthesize(d.voice,file,d.text);return fs.readFileSync(file)}
  finally{fs.rmSync(file,{force:true})}
  }).finally(()=>soundWaiting--)
  soundQueue=job.catch(()=>{})
@@ -132,7 +132,7 @@ const handler=async(req,res)=>{
  const pcm=[];let len=0
  for await(const chunk of req){len+=chunk.length;if(len>1100000)throw Error('Kayıt çok uzun');pcm.push(chunk)}
  const file=p.resolve('work',crypto.randomUUID()+'.pcm')
- try{fs.writeFileSync(file,Buffer.concat(pcm));return res.end(await run(python,[p.resolve('listen.py'),file],40000))}
+ try{fs.writeFileSync(file,Buffer.concat(pcm));return res.end(await run(python,[p.resolve('speech/listen.py'),file],40000))}
  finally{fs.rmSync(file,{force:true})}
  }
  let buf='';req.setEncoding('utf8');for await (let t of req){buf+=t;if(buf.length>5500000)throw Error('Veri çok uzun')}
@@ -140,11 +140,11 @@ const handler=async(req,res)=>{
  if(url==='/api/agents')return res.end(JSON.stringify(agentOptions.list(!!ali)))
  if(url==='/api/orca'||url==='/api/brave'){
   if(req.socket.remoteAddress!=='127.0.0.1'||req.headers.origin!==origin||req.headers.host!=='127.0.0.1:'+port)throw Error('Yalnızca yerel erişim')
-  return res.end(JSON.stringify(await require('./platform/index.cjs').use(url.slice(5))(d)))
+  return res.end(JSON.stringify(await require('../platform/index.cjs').use(url.slice(5))(d)))
  }
  if(url==='/api/room-asr'){
   if(req.socket.remoteAddress!=='127.0.0.1'||req.headers.origin!==origin)throw Error('Yerel erişim gerekli')
-  const transcript=await require('./room-asr.cjs')(d.audio?wav(d.audio).subarray(44):null)
+  const transcript=await require('../speech/room-asr.cjs')(d.audio?wav(d.audio).subarray(44):null)
   return res.end(JSON.stringify(transcript||{offline:true}))
  }
  if(url==='/api/studio'){

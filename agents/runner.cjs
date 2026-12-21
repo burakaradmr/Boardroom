@@ -1,7 +1,7 @@
 'use strict'
 // How a turn is started. Default: a direct child process. BOARDROOM_RUNNER=herdr uses Herdr terminals instead.
 const fs=require('node:fs'),path=require('node:path')
-const cli=require('./cli.cjs'),{ask}=require('./agent.cjs')
+const cli=require('../server/cli.cjs'),{ask}=require('./agent.cjs')
 const wait=ms=>new Promise(r=>setTimeout(r,ms))
 const name=()=>process.env.BOARDROOM_RUNNER==='herdr'?'herdr':'direct'
 async function herdr(...args){

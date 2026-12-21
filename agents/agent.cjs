@@ -1,7 +1,7 @@
 'use strict'
 // One model turn. The server calls ask() directly. With the optional Herdr runner this file is the worker process.
 const fs=require('node:fs'),path=require('node:path')
-const cli=require('./cli.cjs'),options=require('./agent-options.cjs')
+const cli=require('../server/cli.cjs'),options=require('./agent-options.cjs')
 const program={codex:'codex',claude:'claude',gemini:'agy',eye:'agy',sense:'agy'} // Gemini is also Claude's eyes and ears
 // Read-only for this session even if the user's own agy settings allow more. Never saved.
 const agyLimits=JSON.stringify({permissions:{allow:[],deny:['command(*)','write_file(*)','read_url(*)','execute_url(*)','mcp(*)']}})

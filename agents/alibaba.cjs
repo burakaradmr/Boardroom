@@ -1,4 +1,4 @@
-﻿const cli=require('./cli.cjs')
+﻿const cli=require('../server/cli.cjs')
 const fs=require('node:fs'),path=require('node:path')
 const provider='alibaba-token-plan'
 const models={flash:'qwen3.8-flash',plus:'qwen3.7-plus',max:'qwen3.8-max',deep:'deepseek-v4.1-flash-1214',glm:'glm-5.4',codex:'qwen3.8-flash',claude:'qwen3.7-plus',gemini:'qwen3.8-max',eye:'qwen3.8-flash'}

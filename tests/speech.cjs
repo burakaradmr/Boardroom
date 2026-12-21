@@ -1,6 +1,6 @@
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
-const speech = require('../speech.cjs')
+const speech = require('../speech/speech.cjs')
 const file = 'work/'+require('node:crypto').randomUUID()+'.wav'
 
 async function test(){

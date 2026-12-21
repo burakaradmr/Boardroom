@@ -1,6 +1,6 @@
 ﻿# BOARDROOM
 
-Kurulum için [README.md](README.md) dosyasına bakın. Derlenen Boardroom.exe yerel sunucuyu gerektiğinde başlatır ve Microsoft Edge içinde toplantı salonunu açar. Yerel adres [127.0.0.1:47328](http://127.0.0.1:47328/). Uygulama varsayılan olarak yalnızca bu bilgisayardan açılır. Başlatıcı tek başına taşınabilir değildir. Dosyalarını bu klasörde tutun.
+Kurulum için [README.md](../README.md) dosyasına bakın. Derlenen Boardroom.exe yerel sunucuyu gerektiğinde başlatır ve Microsoft Edge içinde toplantı salonunu açar. Yerel adres [127.0.0.1:47328](http://127.0.0.1:47328/). Uygulama varsayılan olarak yalnızca bu bilgisayardan açılır. Başlatıcı tek başına taşınabilir değildir. Dosyalarını bu klasörde tutun.
 
 ## Sessiz açılış ve ofis
 
@@ -35,8 +35,8 @@ Canlı modda metinler CLI hesaplarınız üzerinden sağlayıcılara gider. Gizl
 
 ## Dosyalar ve lisanslar
 
-- public/room.js üç boyutlu sahne, public/app.js toplantı akışı, server.cjs yerel servis, cli.cjs ve runner.cjs süreç yönetimi, agent.cjs model çağrısı, platform/windows/launcher.rs Windows başlatıcısıdır.
-- Node.js, Three.js, Windows Edge, Python 3.13 ve .venv kullanılır. Yeniden derleme için rustc --edition 2024 -O platform/windows/launcher.rs -o Boardroom.exe çalıştırılır. npm run test:meeting toplantı kurallarını, npm run test:edge ise Edge üzerinde sahte model yanıtlarıyla toplantıyı sınar. node verify.cjs yerel bağlantıyı, sesleri ve örnek ses tanımayı sınar. node check.cjs ui-test.cjs ve node check.cjs votes.cjs prova testleridir.
+- public/room.js üç boyutlu sahne, public/app.js toplantı akışı, server/server.cjs yerel servis, server/cli.cjs ve agents/runner.cjs süreç yönetimi, agents/agent.cjs model çağrısı, speech/ yerel ses, platform/windows/launcher.rs Windows başlatıcısıdır.
+- Node.js, Three.js, Windows Edge, Python 3.13 ve .venv kullanılır. Yeniden derleme için rustc --edition 2024 -O platform/windows/launcher.rs -o Boardroom.exe çalıştırılır. npm run test:meeting toplantı kurallarını, npm run test:edge ise Edge üzerinde sahte model yanıtlarıyla toplantıyı sınar. node scripts/verify.cjs yerel bağlantıyı, sesleri ve örnek ses tanımayı sınar. node check.cjs ui-test.cjs ve node check.cjs votes.cjs prova testleridir.
 - Bu kurulum kişisel ve ticari olmayan kullanım için hazırlanmıştır. Karakter dosyaları [TalkingHead örnek modellerinden](https://github.com/met4citizen/TalkingHead) alınmıştır. Avaturn ve AvatarSDK örnekleri ticari olmayan kullanıma yöneliktir. MPFB modeli CC0. Renkler, iskelet pozları ve hareketler bu uygulamada ayarlandı.
 - [Piper Türkçe sesleri](https://huggingface.co/rhasspy/piper-voices/tree/v1.0.0/tr/tr_TR) ve [DFKI](https://huggingface.co/rhasspy/piper-voices/tree/main/tr/tr_TR/dfki/medium) için voices klasöründeki MODEL_CARD dosyalarına bakın. [Vosk Türkçe küçük model](https://alphacephei.com/vosk/models.html) Apache 2.0 lisanslıdır.
 - public/fold.png yerel Fold derlemesinin ekran görüntüsüdür.
@@ -64,13 +64,13 @@ Alt çubuktaki **YouTube** düğmesinden bir video bağlantısı açın. **Masad
 - Görüntü paylaşımı ve otomatik yorumlar ayrı kontrollerdir. Yorumlar kapalıyken de doğrudan soru gönderebilirsiniz. TV sohbeti toplantı tutanağına eklenmez.
 - YouTube oynatıcı API’si yüklenemezse standart gömülü oynatıcı denenir. Bu durumda otomatik yorum yoktur. Harici oynatmaya kapalı videolar için YouTube bağlantısını kullanın.
 
-Yerel önizleme gerekirse proje dizininde `node server.cjs --preview` yalnızca 127.0.0.1:47329 üzerinde çalışır. Farklı portlardaki tarayıcı geçmişi ve ses ayarları birbirinden ayrıdır.
+Yerel önizleme gerekirse proje dizininde `node server/server.cjs --preview` yalnızca 127.0.0.1:47329 üzerinde çalışır. Farklı portlardaki tarayıcı geçmişi ve ses ayarları birbirinden ayrıdır.
 
 Masadan izle modunda TV dışında bir yere tıklayıp fareyle etrafa bakın. Esc ile fareyi bırakın. R veya TV’ye dön ile ekranı ortalayın. Ok tuşlarıyla da bakabilirsiniz.
 
 ## Alibaba masası
 
-Ayrı salonu proje klasöründen `node server.cjs --alibaba` ile başlatın. Yerel adres http://127.0.0.1:47330/ . Ana salonda Yeni toplantı penceresindeki Alibaba bağlantısı da bu adrese gider.
+Ayrı salonu proje klasöründen `node server/server.cjs --alibaba` ile başlatın. Yerel adres http://127.0.0.1:47330/ . Ana salonda Yeni toplantı penceresindeki Alibaba bağlantısı da bu adrese gider.
 
 Üç koltukta sırasıyla Qwen 3.8 Flash, Qwen 3.7 Plus ve Qwen 3.8 Max çalışır. OMP her istek için alibaba-token-plan sağlayıcısını kullanır. Oturum kaydı, araçlar ve bu bilgisayardaki REA ve Tuval araç katalogları toplantı sürecinde devre dışıdır. Model kimliği yanıttan doğrulanır. Genel OMP ayarları değişmez.
 

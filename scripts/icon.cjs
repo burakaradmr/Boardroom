@@ -6,5 +6,5 @@
  const png=await page.screenshot({omitBackground:true})
  const h=Buffer.from([0,0,1,0,1,0,0,0,0,0,1,0,32,0,0,0,0,0,22,0,0,0])
  h.writeUInt32LE(png.length,14)
- fs.writeFileSync('Boardroom.ico',Buffer.concat([h,png]));await b.close()
+ fs.writeFileSync('platform/windows/Boardroom.ico',Buffer.concat([h,png]));await b.close()
 })()

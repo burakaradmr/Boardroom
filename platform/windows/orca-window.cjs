@@ -6,7 +6,7 @@ const {randomUUID}=require('node:crypto')
 const dir=join(process.env.LOCALAPPDATA,'Programs','orca')
 const exe=join(dir,'Orca.exe')
 const cli=join(dir,'resources','bin','orca.exe')
-const tools=require('../../cli.cjs'),python=tools.find('python')?.file
+const tools=require('../../server/cli.cjs'),python=tools.find('python')?.file
 const sleep=ms=>new Promise(resolve=>setTimeout(resolve,ms))
 function bridge(){
  const proc=spawn(python,['-u',join(__dirname,'orca_window.py')],{windowsHide:true,stdio:['pipe','pipe','ignore']})

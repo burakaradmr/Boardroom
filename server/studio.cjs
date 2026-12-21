@@ -1,7 +1,7 @@
 ﻿'use strict'
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto')
 const cli=require('./cli.cjs'),root=cli.foldDir()
-const work=path.join(__dirname,'work')
+const base=path.join(__dirname,'..'),work=path.join(base,'work')
 const names=['src/main.rs','src/files.rs','src/inbox.rs','Cargo.toml','README.md','build.rs']
 const hash=text=>crypto.createHash('sha256').update(text).digest('hex').toUpperCase()
 const approved={
@@ -35,7 +35,7 @@ function save(d){
   fresh(d)
   fs.renameSync(tmp,file)
  }finally{fs.rmSync(tmp,{force:true})}
- return {ok:true,backup:path.relative(__dirname,backup)}
+ return {ok:true,backup:path.relative(base,backup)}
 }
 async function run(exe,args,cwd,input,res){
  const gone=new AbortController(),abort=()=>gone.abort()
@@ -60,7 +60,7 @@ async function check(d,dir,res){
  return {ok:result.ok,output:(result.log+result.out).trim().slice(-6000)}
 }
 function minutes(name){
- const dir=path.join(__dirname,'kayitlar')
+ const dir=path.join(base,'kayitlar')
  const entries=fs.existsSync(dir)?fs.readdirSync(dir,{withFileTypes:true}).filter(e=>e.isFile()&&/^[a-z0-9][a-z0-9-]{4,70}\.md$/.test(e.name)):[]
  if(name===undefined)return {records:entries.map(e=>({name:e.name,time:fs.statSync(path.join(dir,e.name)).mtimeMs})).sort((a,b)=>b.time-a.time)}
  if(!entries.some(e=>e.name===name))throw Error('Tutanak bulunamadı.')
@@ -74,7 +74,7 @@ async function studio(d,res){
  if(d.op==='native'){
   if(!names.includes(d.name))throw Error('Geçersiz Fold dosyası')
   read(d.name)
-  require('./platform/index.cjs').use('foldApp')
+  require('../platform/index.cjs').use('foldApp')
   const child=require('node:child_process').spawn(path.join(root,'Fold.exe'),[path.join(root,d.name)],{cwd:root,stdio:'ignore',windowsHide:false})
   await new Promise((ok,no)=>{child.once('spawn',ok);child.once('error',no)})
   child.unref()

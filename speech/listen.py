@@ -1,7 +1,7 @@
 ﻿import sys, json, pathlib
 from vosk import Model,KaldiRecognizer,SetLogLevel
 SetLogLevel(-1)
-model=Model(str(pathlib.Path(__file__).parent/'voices'/'vosk-model-small-tr-0.3'))
+model=Model(str(pathlib.Path(__file__).parent.parent/'voices'/'vosk-model-small-tr-0.3'))
 rec=KaldiRecognizer(model,16000)
 with open(sys.argv[1],"rb") as f:
     results=[]

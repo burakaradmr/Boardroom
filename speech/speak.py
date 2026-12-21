@@ -1,6 +1,6 @@
 ﻿import sys,re,pathlib,json
 from supertonic import TTS
-base=pathlib.Path(__file__).parent/'voices'/'supertonic-3'
+base=pathlib.Path(__file__).parent.parent/'voices'/'supertonic-3'
 model=TTS(model_dir=base,auto_download=False,intra_op_num_threads=5,inter_op_num_threads=1)
 
 def speak(name,out,text):

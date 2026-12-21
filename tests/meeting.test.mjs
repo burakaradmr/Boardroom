@@ -87,7 +87,7 @@ test('Local YouTube launch rejects arbitrary URLs and never attaches to the prof
 
 test('Claude seat defaults to Opus and DeepSeek needs an explicit switch',async t=>{
  const {createRequire}=await import('node:module')
- const options=createRequire(import.meta.url)('../agent-options.cjs')
+ const options=createRequire(import.meta.url)('../agents/agent-options.cjs')
  const before=process.env.BOARDROOM_CLAUDE
  t.after(()=>{if(before===undefined)delete process.env.BOARDROOM_CLAUDE;else process.env.BOARDROOM_CLAUDE=before})
  delete process.env.BOARDROOM_CLAUDE

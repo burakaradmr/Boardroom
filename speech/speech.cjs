@@ -1,11 +1,11 @@
 const {spawn} = require('node:child_process')
 const {createInterface} = require('node:readline')
 const path = require('node:path')
-const {python} = require('./cli.cjs')
+const {python} = require('../server/cli.cjs')
 let current
 
 function start(){
-  const child = spawn(python(path.join(__dirname,'.venv')),
+  const child = spawn(python(path.join(__dirname,'..','.venv')),
     ['-X','utf8','-u',path.join(__dirname,'speak.py'),'--worker'],
     {windowsHide:true,stdio:['pipe','pipe','ignore']})
   const worker = {child}

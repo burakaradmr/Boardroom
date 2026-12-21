@@ -3,7 +3,7 @@ const assert=require('node:assert/strict')
 const {spawn}=require('node:child_process')
 const {once}=require('node:events')
 async function main(){
- const server=spawn(process.execPath,['server.cjs','--preview'],{windowsHide:true,env:{...process.env,BOARDROOM_PREVIEW_PORT:'47340'}})
+ const server=spawn(process.execPath,['server/server.cjs','--preview'],{windowsHide:true,env:{...process.env,BOARDROOM_PREVIEW_PORT:'47340'}})
  let browser
  try{
   await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('Preview server unavailable')})])

@@ -26,8 +26,8 @@ Tek bir modele sorulan soru tek bir bakış açısı getirir. Boardroom aynı so
 
 ```mermaid
 flowchart LR
-  T["Tarayıcı<br>Three.js salon ve toplantı akışı"] -->|"yerel HTTP"| S["server.cjs<br>127.0.0.1:47328"]
-  S --> R["runner.cjs<br>her yanıt için ayrı süreç"]
+  T["Tarayıcı<br>Three.js salon ve toplantı akışı"] -->|"yerel HTTP"| S["server/server.cjs<br>127.0.0.1:47328"]
+  S --> R["agents/runner.cjs<br>her yanıt için ayrı süreç"]
   R --> C["Codex CLI"]
   R --> L["Claude Code"]
   R --> G["Antigravity CLI<br>Gemini"]
@@ -36,18 +36,17 @@ flowchart LR
   S --> K["kayitlar/<br>Markdown tutanak"]
 ```
 
-| Dosya | Görevi |
+| Klasör | İçindekiler |
 |---|---|
-| `public/meeting.js` | Tur, bağlam ve oylama kuralları |
-| `public/app.js` | Toplantı akışı ve arayüz |
-| `public/room.js`, `public/life.js` | 3B salon ve karakter hareketleri |
-| `server.cjs` | Yerel servis ve erişim kontrolü |
-| `cli.cjs` | CLI'ları PATH üzerinden bulma, kabuksuz çalıştırma, zaman aşımı, iptal ve süreç temizliği |
-| `runner.cjs` | Doğrudan çalıştırma veya isteğe bağlı Herdr |
-| `agent.cjs`, `agent-options.cjs` | Model çağrıları, salt okunur sınırlar ve model seçenekleri |
-| `connections.cjs` | Kurulum, giriş ve kota durumu |
+| `public/` | Tarayıcıda çalışan salon. `meeting.js` tur, bağlam ve oylama kuralları; `app.js` toplantı akışı ve arayüz; `room.js`, `life.js` 3B salon ve karakter hareketleri |
+| `server/` | `server.cjs` yerel servis ve erişim kontrolü; `cli.cjs` CLI'ları PATH üzerinden bulma, kabuksuz çalıştırma, zaman aşımı, iptal ve süreç temizliği; `studio.cjs` Fold editörünün dosyalarını okuma, taslak ve kaydetme |
+| `agents/` | `agent.cjs`, `agent-options.cjs` model çağrıları, salt okunur sınırlar ve model seçenekleri; `runner.cjs` doğrudan çalıştırma veya isteğe bağlı Herdr; `connections.cjs` kurulum, giriş ve kota durumu; `alibaba.cjs` isteğe bağlı OMP misafirleri |
+| `speech/` | Supertonic ses üretimi, Vosk ve Whisper konuşma tanıma |
 | `platform/` | Yalnızca Windows'ta çalışan Orca, Brave ve başlatıcı bağlantıları |
-| `studio.cjs` | Fold editörünün dosyalarını okuma, taslak ve kaydetme |
+| `components/`, `lib/`, `styles/` | Masaüstü ve yükleme ekranının React kaynakları |
+| `scripts/` | Avatar indirme, arayüz derleme, simge üretme ve canlı sunucu kontrolü |
+| `tests/` | Birim, sahte CLI ve Edge tarayıcı testleri |
+| `docs/` | Kullanım, arayüz kurulumu ve ekran görüntüleri |
 
 ## Kurulum
 
@@ -129,7 +128,7 @@ Odadaki üç karakterden ikisi depoda yoktur, çünkü yalnızca ticari olmayan 
 | Windows 11 | Geliştirildiği ve denendiği tek sistem |
 | macOS, Linux | **Denenmedi, desteklendiği söylenemez.** CLI bulma ve süreç kapatma kodunda bu sistemler için ayrı yollar var, ama hiç çalıştırılmadı |
 
-Orca, Brave ve yerel Fold penceresi bağlantıları ile `launcher.rs` yalnızca Windows içindir. Toplantı bunlara ihtiyaç duymaz.
+Orca, Brave ve yerel Fold penceresi bağlantıları ile `platform/windows/launcher.rs` yalnızca Windows içindir. Toplantı bunlara ihtiyaç duymaz.
 
 ## Testler
 
@@ -150,7 +149,7 @@ npm run test:desktop
 - Fold, Orca ve Brave bağlantıları geliştiricinin bilgisayarına göre yazıldı. Fold deposu bu projede yoktur.
 - `public/app.js` çok fazla işi birlikte taşıyor, bölünmesi gerekiyor.
 
-Ayrıntılı kullanım: [Kullanim.md](Kullanim.md). Arayüz derlemesi: [UI-Kurulum.md](UI-Kurulum.md).
+Ayrıntılı kullanım: [docs/Kullanim.md](docs/Kullanim.md). Arayüz derlemesi: [docs/UI-Kurulum.md](docs/UI-Kurulum.md).
 
 ## Kaynaklar ve lisanslar
 

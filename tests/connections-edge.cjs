@@ -5,7 +5,7 @@ const clis=require('./fake/install.cjs')(['codex','claude','agy'])
 async function main(){
  const env={...process.env,PATH:clis.dir,BOARDROOM_PREVIEW_PORT:'47352',FAKE_AGY:'logout'}
  for(const k of Object.keys(env))if(k==='Path'||/^BOARDROOM_(RUNNER|CLAUDE)$/.test(k))delete env[k]
- const server=spawn(process.execPath,['server.cjs','--preview'],{windowsHide:true,env})
+ const server=spawn(process.execPath,['server/server.cjs','--preview'],{windowsHide:true,env})
  let browser
  try{
   await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('Preview server unavailable')})])

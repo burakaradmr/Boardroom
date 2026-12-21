@@ -3,7 +3,7 @@ const { spawn } = require("node:child_process");
 const { once } = require("node:events");
 const assert = require("node:assert/strict");
 (async () => {
-  const server = spawn(process.execPath, ["server.cjs", "--preview"], {
+  const server = spawn(process.execPath, ["server/server.cjs", "--preview"], {
     windowsHide: true,
     env: { ...process.env, BOARDROOM_PREVIEW_PORT: "47343" },
   });

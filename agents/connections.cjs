@@ -1,6 +1,6 @@
 'use strict'
 // Which seats can be used on this computer. Each CLI reports its own sign-in; no credential is read or stored here.
-const cli=require('./cli.cjs'),runner=require('./runner.cjs'),agentOptions=require('./agent-options.cjs')
+const cli=require('../server/cli.cjs'),runner=require('./runner.cjs'),agentOptions=require('./agent-options.cjs')
 const npm=pkg=>'npm install -g '+pkg
 const guide={
  codex:{program:'codex',install:npm('@openai/codex'),login:'codex login'},
