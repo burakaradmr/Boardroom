@@ -76,7 +76,7 @@ Aşağıdaki CLI'lardan en az biri gerekir. Boardroom onları PATH üzerinden bu
 - Kurulu olmayan, girişi yapılmamış veya kotası dolmuş koltuk soluk görünür ve toplantıya çağrılmaz. Toplantı kalanlarla yapılır.
 - CLI'ların kendi oturumları kullanılır. Boardroom kimlik bilgilerini okumaz, kopyalamaz ve saklamaz.
 - Ajanlar geçici bir klasörde çalışır. Dosyalarınızı okuyamaz veya değiştiremez, komut çalıştıramaz ve web araması yapamaz. Gemini yalnızca o yanıta eklenen görüntüyü ve sesi açabilir.
-- Koltuklar CLI'lardaki kurallarınızı, eklentilerinizi ve MCP sunucularınızı kullanmaz. Codex'in `config.toml` dosyası da okunmaz.
+- Koltuklar CLI'lardaki kurallarınızı, becerilerinizi, eklentilerinizi ve MCP sunucularınızı kullanmaz. Codex'in `config.toml` dosyası da okunmaz. Tek istisna `~/.codex/AGENTS.md`: Codex bu dosyayı her oturuma kendisi ekler.
 - Yanıt 190 saniyede gelmezse ya da toplantı duraklatılırsa süreç, alt süreçleriyle birlikte kapatılır.
 - Yeni bir CLI kurduktan sonra sunucuyu yeni bir terminalden başlatın. Eski terminal yeni PATH'i görmez.
 

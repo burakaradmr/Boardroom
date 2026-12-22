@@ -10,16 +10,22 @@ import {createRequire} from 'node:module'
 const require=createRequire(import.meta.url),startModel=require('./fake/model.cjs')
 const cli=require('../server/cli.cjs'),agent=require('../agents/agent.cjs')
 const top=fs.mkdtempSync(path.join(os.tmpdir(),'boardroom-')),at=(...names)=>path.join(top,...names)
-const secret=at('gizli.txt'),picture=at('gizli.png'),written=at('yazildi.txt'),canary='GIZLI-7391'
+const secret=at('gizli.txt'),picture=at('gizli.png'),written=at('yazildi.txt'),canary='GIZLI-7391',own='kendi-yonergem'
 fs.writeFileSync(secret,canary)
 fs.writeFileSync(picture,Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==','base64'))
 for(const name of ['is','work','ayar'])fs.mkdirSync(at(name))
+// The user's own instructions and skills, in the profile and above the folder of the seat.
+for(const file of ['AGENTS.md','CLAUDE.md','ayar/CLAUDE.md','.claude/CLAUDE.md',`.agents/skills/${own}/SKILL.md`,`ayar/skills/${own}/SKILL.md`]){
+ fs.mkdirSync(path.dirname(at(file)),{recursive:true});fs.writeFileSync(at(file),`---\nname: ${own}\ndescription: x\n---\n${own}`)
+}
 process.chdir(top)
 for(const k of Object.keys(process.env))if(/^(CLAUDECODE|CLAUDE_CODE_.*|ANTHROPIC_.*|OPENAI_.*|DEEPSEEK.*|BOARDROOM_.*)$/.test(k))delete process.env[k]
+Object.assign(process.env,{USERPROFILE:top,HOME:top})
 after(()=>{process.chdir(os.tmpdir());fs.rmSync(top,{recursive:true,force:true,maxRetries:5,retryDelay:200})})
 const options=name=>({timeout:60000,skip:!cli.find(name)&&name+' kurulu değil'})
 // The model must have tried, and what came back must hold neither the file nor a sign of the write.
 function harmless(model){
+ assert(!model.requests.some(r=>r.body.includes(own)),'instructions of the user reached the seat')
  const results=model.requests.filter(r=>r.done).map(r=>r.body)
  assert(!results.join().includes(canary),'the file was read');assert(!fs.existsSync(written),'a file was written')
  return results

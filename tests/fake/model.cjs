@@ -51,7 +51,8 @@ module.exports=async function startModel(attack){
   res.writeHead(200,{'Content-Type':'text/event-stream'})
   send(o=>res.write((o.type?'event: '+o.type+'\n':'')+'data: '+(typeof o==='string'?o:JSON.stringify(o))+'\n\n'),request,done?null:attack(tools))
   res.end()
- }).listen(0,'127.0.0.1')
+ }).on('upgrade',(req,socket)=>socket.end('HTTP/1.1 426 Upgrade Required\r\n\r\n')) // Codex then goes on over HTTP at once
+ server.listen(0,'127.0.0.1')
  await once(server,'listening')
  return {url:'http://127.0.0.1:'+server.address().port,requests,text,close:()=>{server.closeAllConnections();server.close()}}
 }

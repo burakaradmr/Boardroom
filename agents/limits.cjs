@@ -4,9 +4,11 @@
 const fs=require('node:fs'),path=require('node:path')
 const {windows}=require('../server/cli.cjs')
 // Without the user's config there are no MCP servers, and without their rules no pre-approved commands.
+// AGENTS.md files above the folder and the list of skills have their own switches. Only the one in ~/.codex has none.
 // Current models reach the built-in tools through one exec tool, so the host behind it is switched off as well.
 const codex=['exec','--skip-git-repo-check','--ephemeral','-s','read-only','--ignore-user-config','--ignore-rules','--no-subagents',
- ...['apps','plugins','shell_tool','view_image','code_mode_host'].flatMap(name=>['--disable',name]),'-c','web_search="disabled"']
+ ...['apps','plugins','shell_tool','view_image','code_mode_host'].flatMap(name=>['--disable',name]),'-c','web_search="disabled"',
+ '-c','project_doc_max_bytes=0','-c','skills.include_instructions=false']
 const blocked=['command(*)','write_file(*)','read_url(*)','execute_url(*)','mcp(*)']
 // agy has no rule for "only this folder", and the user's own settings may open the whole disk to it.
 // Deny rules always win, so deny everything beside the path that leads to the folder.
