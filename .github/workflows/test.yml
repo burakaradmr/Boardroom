@@ -1,0 +1,42 @@
+name: Testler
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+concurrency:
+  group: test-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  kurallar:
+    name: Kurallar ve güvenlik
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit
+      # The real programs, without an account. Raise these versions on purpose and let the tests judge the new flags.
+      - run: npm install --global @openai/codex@0.179.0 @anthropic-ai/claude-code@2.1.354
+      - run: npm test
+  tarayici:
+    name: Edge tarayıcı
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # Downloaded on every run and not cached, because two of the avatars may not be redistributed.
+      - run: npm run setup
+      - run: npm run test:connections
+      - run: npm run test:edge
+      - run: npm run test:help

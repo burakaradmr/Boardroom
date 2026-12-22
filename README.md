@@ -40,7 +40,7 @@ flowchart LR
 |---|---|
 | `public/` | Tarayıcıda çalışan salon. `meeting.js` tur, bağlam ve oylama kuralları; `app.js` toplantı akışı ve arayüz; `room.js`, `life.js` 3B salon ve karakter hareketleri |
 | `server/` | `server.cjs` yerel servis ve erişim kontrolü; `cli.cjs` CLI'ları PATH üzerinden bulma, kabuksuz çalıştırma, zaman aşımı, iptal ve süreç temizliği; `studio.cjs` Fold editörünün dosyalarını okuma, taslak ve kaydetme |
-| `agents/` | `agent.cjs`, `agent-options.cjs` model çağrıları, salt okunur sınırlar ve model seçenekleri; `runner.cjs` doğrudan çalıştırma veya isteğe bağlı Herdr; `connections.cjs` kurulum, giriş ve kota durumu; `alibaba.cjs` isteğe bağlı OMP misafirleri |
+| `agents/` | `agent.cjs`, `agent-options.cjs` model çağrıları ve model seçenekleri; `limits.cjs` modellerin bu bilgisayarda erişebildikleri; `runner.cjs` doğrudan çalıştırma veya isteğe bağlı Herdr; `connections.cjs` kurulum, giriş ve kota durumu; `alibaba.cjs` isteğe bağlı OMP misafirleri |
 | `speech/` | Supertonic ses üretimi, Vosk ve Whisper konuşma tanıma |
 | `platform/` | Yalnızca Windows'ta çalışan Orca, Brave ve başlatıcı bağlantıları |
 | `components/`, `lib/`, `styles/` | Masaüstü ve yükleme ekranının React kaynakları |
@@ -75,7 +75,9 @@ Aşağıdaki CLI'lardan en az biri gerekir. Boardroom onları PATH üzerinden bu
 - İlk açılışta **Bağlantılar** penceresi hangi ajanın hazır olduğunu ve eksik olanın komutunu gösterir. Aynı pencere Yeni toplantı içinden de açılır.
 - Kurulu olmayan, girişi yapılmamış veya kotası dolmuş koltuk soluk görünür ve toplantıya çağrılmaz. Toplantı kalanlarla yapılır.
 - CLI'ların kendi oturumları kullanılır. Boardroom kimlik bilgilerini okumaz, kopyalamaz ve saklamaz.
-- Ajanlar geçici bir klasörde, araçları kapalı veya salt okunur çalışır. Gemini'de dosya yazma ve komut çalıştırma engellidir. Web araması ise ayarla kapatılamadığından yalnızca toplantı metninde yasaklanır. Yanıt 190 saniyede gelmezse ya da toplantı duraklatılırsa süreç, alt süreçleriyle birlikte kapatılır.
+- Ajanlar geçici bir klasörde çalışır. Dosyalarınızı okuyamaz veya değiştiremez, komut çalıştıramaz ve web araması yapamaz. Gemini yalnızca o yanıta eklenen görüntüyü ve sesi açabilir.
+- Koltuklar CLI'lardaki kurallarınızı, eklentilerinizi ve MCP sunucularınızı kullanmaz. Codex'in `config.toml` dosyası da okunmaz.
+- Yanıt 190 saniyede gelmezse ya da toplantı duraklatılırsa süreç, alt süreçleriyle birlikte kapatılır.
 - Yeni bir CLI kurduktan sonra sunucuyu yeni bir terminalden başlatın. Eski terminal yeni PATH'i görmez.
 
 Yazılan metinler bu sağlayıcılara gider ve hesap kotası kullanılır. Gizli bilgi eklemeyin.
@@ -104,6 +106,8 @@ Ortam değişkeni olarak veya proje klasöründeki `.env` dosyasında verilir. `
 | `BOARDROOM_FOLD_DIR` | Fold projesinin klasörü. Varsayılan: kullanıcı klasöründeki `Fold` |
 | `BOARDROOM_REMOTE_IP` | Sunucuyu ikinci bir adreste de açar, örneğin Tailscale. O adrese erişen cihazlar model kotanızı harcayabilir |
 | `BOARDROOM_REMOTE_HOSTS` | İzin verilen ek alan adları, virgülle ayrılır |
+
+Uzaktan bağlanan cihazlar toplantıya katılır, ama Fold dosyalarına, Orca ve Brave pencerelerine ve yerel Whisper'a ulaşamaz. Tailscale Serve gibi bir vekilden gelen istekler de uzaktan sayılır.
 
 ## Avatarlar
 
@@ -136,10 +140,17 @@ Orca, Brave ve yerel Fold penceresi bağlantıları ile `platform/windows/launch
 npm test
 npm run test:connections
 npm run test:edge
+npm run test:help
 npm run test:desktop
+npm run test:live
 ```
 
-`npm test` toplantı kurallarını ve süreç yönetimini sınar. `test:connections` sahte CLI'larla, Herdr olmadan baştan sona bir toplantı yapar. Tarayıcı testleri Edge üzerinde sahte yanıtlarla çalışır, model kalitesini ölçmez. `test:desktop` ayrıca kullanıcı klasöründe Fold projesini bekler.
+- `npm test` toplantı kurallarını, süreç yönetimini ve güvenlik sınırlarını sınar. Kurulu olan Codex, Claude ve OMP programlarını, yasak araçları çağırmaya çalışan sahte bir modelle dener. Hesap, kota ve kayıtlarınız kullanılmaz.
+- `test:connections` sahte CLI'larla, Herdr olmadan baştan sona bir toplantı yapar. Tarayıcı testleri Edge üzerinde sahte yanıtlarla çalışır, model kalitesini ölçmez.
+- `test:desktop` ayrıca kullanıcı klasöründe Fold projesini bekler.
+- `test:live` gerçek hesaplarınızla her koltuğa kısa bir soru sorar ve biraz kota harcar. Bir CLI'ı güncelledikten sonra çalıştırın.
+
+Son ikisi dışındaki testler her gönderimde GitHub Actions üzerinde de çalışır.
 
 ## Bilinen eksikler
 
