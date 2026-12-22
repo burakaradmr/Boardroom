@@ -1,6 +1,6 @@
 ﻿'use strict'
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto')
-const cli=require('./cli.cjs'),root=cli.foldDir()
+const cli=require('./cli.cjs'),limits=require('../agents/limits.cjs'),root=cli.foldDir()
 const base=path.join(__dirname,'..'),work=path.join(base,'work')
 const names=['src/main.rs','src/files.rs','src/inbox.rs','Cargo.toml','README.md','build.rs']
 const hash=text=>crypto.createHash('sha256').update(text).digest('hex').toUpperCase()
@@ -124,7 +124,7 @@ async function generate(d,dir,res){
   case 'gemini':
    exe='agy'
    model='gemini-4-neon-low'
-   args=['--model',model,'--mode','plan','--input-format','stream-json','--output-format','stream-json']
+   args=[...limits.agy(dir),'--model',model,'--input-format','stream-json','--output-format','stream-json']
    input=JSON.stringify({event:'user',message:{content:prompt}})+'\n'
    break
   case 'claude':
@@ -135,14 +135,12 @@ async function generate(d,dir,res){
   case 'codex':
    exe='codex'
    model='Codex'
-   args=['exec','--sandbox','read-only','--ignore-user-config','--ignore-rules','--skip-git-repo-check','--ephemeral','-c','features.shell_tool=false','-c','model_reasoning_effort="low"','-']
+   args=[...limits.codex,'-c','model_reasoning_effort="low"','-']
    break
   case 'qwen':
    exe='omp'
    model='qwen4-max'
-   args=['-p','--model','alibaba-token-plan/'+model,'--no-tools','--no-session','--no-skills','--no-context-files','--no-extensions','--no-lsp','--no-title','--no-rules','--system-prompt','You are a Rust developer. Output only JSON.']
-   fs.mkdirSync(path.join(dir,'.omp'))
-   fs.writeFileSync(path.join(dir,'.omp/mcp.json'),JSON.stringify({mcpServers:{rea:{disabled:true},tuval:{disabled:true}}}))
+   args=[...limits.omp(dir),'--model','alibaba-token-plan/'+model,'--system-prompt','You are a Rust developer. Output only JSON.']
    break
   default:throw Error('Bilinmeyen kodlama modeli')
  }

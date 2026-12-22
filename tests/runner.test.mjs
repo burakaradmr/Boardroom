@@ -2,10 +2,8 @@ import {test,after,beforeEach} from 'node:test'
 import assert from 'node:assert/strict'
 import fs from 'node:fs'
 import path from 'node:path'
-import {spawn} from 'node:child_process'
-import {once} from 'node:events'
 import {createRequire} from 'node:module'
-const require=createRequire(import.meta.url),root=path.resolve(import.meta.dirname,'..')
+const require=createRequire(import.meta.url),openRoom=require('./fake/room.cjs')
 const install=require('./fake/install.cjs'),cli=require('../server/cli.cjs'),agent=require('../agents/agent.cjs')
 const all=install(),some=install(['codex','claude']),log=path.join(all.dir,'calls.log')
 const before={...process.env}
@@ -37,10 +35,10 @@ test('Every seat answers and stays read-only',async()=>{
  const next=(c,flag)=>c.args[c.args.indexOf(flag)+1]
  assert.equal(next(codex,'-s'),'read-only')
  assert.equal(next(claude,'--tools'),'');assert(claude.args.includes('--safe-mode')&&claude.args.includes('--strict-mcp-config'))
- assert.equal(next(agy,'--mode'),'plan')
+ assert.equal(next(agy,'--mode'),'plan');assert.equal(next(agy,'--agent'),'boardroom')
  assert(!agy.args.includes('--disable-slash-commands'),'that flag turns plan mode off')
- const {deny}=JSON.parse(next(agy,'--settings')).permissions
- for(const rule of ['command(*)','write_file(*)'])assert(deny.includes(rule))
+ const {deny}=JSON.parse(fs.readFileSync(next(agy,'--settings'),'utf8')).permissions
+ for(const rule of ['command(*)','write_file(*)','read_file(*)'])assert(deny.includes(rule))
  await agent.ask({who:'gemini',prompt:'/model x'},options)
  assert.equal(calls().at(-1).prompt,'Metin: /model x')
 })
@@ -89,21 +87,16 @@ test('Connection check reports each seat without account details',async()=>{
 })
 
 test('The server runs turns without Herdr, cleans up and stops abandoned models',async t=>{
- const base='http://127.0.0.1:47351',work=path.join(root,'work')
- const jobs=()=>fs.readdirSync(work).filter(f=>/^[0-9a-f]{8}-/.test(f)&&!f.includes('.')),old=new Set(jobs())
- const server=spawn(process.execPath,['server/server.cjs','--preview'],{cwd:root,windowsHide:true,env:{...process.env,BOARDROOM_PREVIEW_PORT:'47351',FAKE_AGY:'hang'}})
- t.after(()=>server.kill())
- await once(server.stdout,'data')
- const key=/name="room" content="([^"]+)/.exec(await (await fetch(base)).text())[1]
- const post=(url,data,signal)=>fetch(base+'/api/'+url,{method:'POST',headers:{'x-room':key},body:JSON.stringify(data),signal}).then(r=>r.json())
+ const room=await openRoom({env:{FAKE_AGY:'hang'}});t.after(()=>room.close())
+ const post=(name,data,signal)=>room.post(name,data,{signal}).then(r=>JSON.parse(r.text))
  const s=await post('status',{});assert.equal(s.runner,'direct');assert.match(s.version,/^3 /)
  const image='data:image/jpeg;base64,'+Buffer.from([255,216,255,217]).toString('base64')
  const answers=await Promise.all([post('turn',{who:'codex',prompt:'x',image}),post('turn',{who:'claude',prompt:'x'})])
  assert(answers.every(a=>/Görüş/.test(a.text)),JSON.stringify(answers))
- const call=calls().find(c=>c.who==='codex');assert.deepEqual(call.files,['view.jpg']);assert(call.args.includes('view.jpg'))
+ const call=room.calls().find(c=>c.who==='codex');assert.deepEqual(call.files,['view.jpg']);assert(call.args.includes('view.jpg'))
  const leave=new AbortController(),turn=post('turn',{who:'gemini',prompt:'x'},leave.signal).catch(e=>e.name)
- const pids=(await until(()=>calls().find(c=>c.pids))).pids
+ const pids=(await until(()=>room.calls().find(c=>c.pids))).pids
  leave.abort();assert.equal(await turn,'AbortError')
  await until(()=>!pids.some(alive))
- await until(()=>jobs().every(f=>old.has(f)))
+ await until(()=>!fs.readdirSync(path.join(room.dir,'work')).length)
 })

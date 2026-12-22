@@ -1,4 +1,4 @@
-﻿const cli=require('../server/cli.cjs')
+﻿const cli=require('../server/cli.cjs'),limits=require('./limits.cjs')
 const fs=require('node:fs'),path=require('node:path')
 const provider='alibaba-token-plan'
 const models={flash:'qwen3.8-flash',plus:'qwen3.7-plus',max:'qwen3.8-max',deep:'deepseek-v4.1-flash-1214',glm:'glm-5.4',codex:'qwen3.8-flash',claude:'qwen3.7-plus',gemini:'qwen3.8-max',eye:'qwen3.8-flash'}
@@ -6,14 +6,9 @@ async function turn(d,res,jpeg){
  const model=d.settings?.model||models[d.who],effort=d.settings?.effort||(model?.endsWith('max')?'low':'off')
  if(!model)throw Error('Bu koltuk için model seçilmedi.')
  const dir=fs.mkdtempSync(path.resolve('work','qwen-'))
- const config=path.join(dir,'.omp')
- const settings=path.join(config,'mcp.json')
  try{
-  // Disable unrelated MCP catalogs only for this isolated meeting turn.
-  fs.mkdirSync(config)
-  fs.writeFileSync(settings,JSON.stringify({mcpServers:{rea:{disabled:true},tuval:{disabled:true}}}))
   const alias={flash:'Qwen Flash',plus:'Qwen Plus',max:'Qwen Max',deep:'DeepSeek',glm:'GLM',codex:'Qwen Flash',claude:'Qwen Plus',gemini:'Qwen Max',eye:'Qwen Flash'}[d.who]
-  const args=['--system-prompt','You are '+alias+', a friendly Turkish-speaking guest in a boardroom. Reply briefly in Turkish. Never perform actions or call tools.','--no-rules','--no-prewalk','--no-title','-p','--mode','json','--model',provider+'/'+model,'--thinking',effort,'--no-tools','--no-session','--no-context-files','--no-skills','--no-extensions','--no-lsp']
+  const args=['--system-prompt','You are '+alias+', a friendly Turkish-speaking guest in a boardroom. Reply briefly in Turkish. Never perform actions or call tools.',...limits.omp(dir),'--no-prewalk','--mode','json','--model',provider+'/'+model,'--thinking',effort]
   if(d.image){
    fs.writeFileSync(path.join(dir,'view.jpg'),jpeg(d.image))
    args.push('@view.jpg')
@@ -31,10 +26,6 @@ async function turn(d,res,jpeg){
   const text=m.content.filter(c=>c.type==='text').map(c=>c.text).join(' ').trim()
   if(!text)throw Error('Boş model yanıtı.')
   return {text:text.slice(0,2200),model,effort}
- }finally{
-  fs.rmSync(path.join(dir,'view.jpg'),{force:true})
-  fs.rmSync(settings,{force:true})
-  try{fs.rmdirSync(config);fs.rmdirSync(dir)}catch{}
- }
+ }finally{fs.rmSync(dir,{recursive:true,force:true,maxRetries:3})}
 }
 module.exports={turn,available:()=>!!cli.find('omp')}
