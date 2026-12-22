@@ -11,6 +11,7 @@ async function main(){
   await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('Preview server unavailable')})])
   browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-unsafe-swiftshader']})
   const page=await browser.newPage({viewport:{width:1280,height:760}}),errors=[],asked=[]
+  await require('./fake/no-draw.cjs')(page)
   page.on('pageerror',e=>errors.push(e.message))
   page.on('request',r=>{if(r.url().endsWith('/api/turn'))asked.push(r.postDataJSON().who)})
   await page.addInitScript(()=>localStorage.setItem('br.sound','off'))

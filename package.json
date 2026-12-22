@@ -5,12 +5,14 @@
   "main": "server/server.cjs",
   "scripts": {
     "setup": "node scripts/fetch-avatars.mjs",
-    "test": "node --test tests/meeting.test.mjs tests/runner.test.mjs",
+    "test": "node --test tests/meeting.test.mjs tests/runner.test.mjs tests/security.test.mjs tests/models.test.mjs",
     "verify": "node scripts/verify.cjs",
     "test:meeting": "node --test tests/meeting.test.mjs",
     "test:connections": "node tests/connections-edge.cjs",
     "test:desktop": "node tests/desktop-edge.cjs",
     "test:edge": "node tests/meeting-edge.cjs",
+    "test:help": "node tests/help-edge.cjs",
+    "test:live": "node tests/live.mjs",
     "start": "node server/server.cjs",
     "build": "tsc --noEmit && tailwindcss -i styles/loader.css -o public/loader-demo.css --minify && tsx scripts/build-loader.tsx && npm run build:desktop",
     "build:desktop": "tailwindcss -i styles/globals.css -o public/desktop-utils.css --minify && esbuild scripts/desktop.tsx --bundle --minify --format=esm --outfile=public/desktop.js"

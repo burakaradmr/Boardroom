@@ -9,6 +9,7 @@ async function main(){
   await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('Preview server unavailable')})])
   browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-unsafe-swiftshader']})
   const page=await browser.newPage()
+  await require('./fake/no-draw.cjs')(page)
   await page.route('**/archive-test',route=>route.fulfill({contentType:'text/html',body:'<title>Archive</title>'}))
   await page.goto('http://127.0.0.1:47340/archive-test')
   const size=await page.evaluate(async()=>{

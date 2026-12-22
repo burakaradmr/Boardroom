@@ -9,6 +9,7 @@ async function main(){
   await Promise.race([once(server.stdout,'data'),once(server,'exit').then(()=>{throw Error('Preview server unavailable')})])
   browser=await chromium.launch({channel:'msedge',headless:true,args:['--enable-unsafe-swiftshader']})
   const page=await browser.newPage()
+  await require('./fake/no-draw.cjs')(page)
   const operations=[],prompts=[],records=[],errors=[]
   page.on('pageerror',e=>{errors.push(e.message);console.error(e.stack)})
   await page.addInitScript(()=>{

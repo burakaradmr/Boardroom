@@ -118,16 +118,22 @@ function voice(d,res){
 }
 // Optional second address, for example a Tailscale IP. Devices that can reach it can spend model quota.
 const remote=process.env.BOARDROOM_REMOTE_IP||'',remoteNames=(process.env.BOARDROOM_REMOTE_HOSTS||'').split(',').map(h=>h.trim()).filter(Boolean)
-const allowedHosts=new Set(['127.0.0.1:'+port,...(remote?[remote+':'+port]:[]),...remoteNames.flatMap(h=>[h,h+':'+port])])
-const allowedOrigins=new Set([...allowedHosts].flatMap(h=>['http://'+h,'https://'+h]))
+const remoteHosts=new Set([...(remote?[remote+':'+port]:[]),...remoteNames.flatMap(h=>[h,h+':'+port])])
+// The browser on this computer. "tailscale serve" also connects from 127.0.0.1, but like other proxies it adds headers.
+const proxied=/^(forwarded|via|x-real-ip|x-forwarded-.+|tailscale-.+)$/
+const local=req=>req.socket.remoteAddress==='127.0.0.1'&&req.headers.host==='127.0.0.1:'+port&&!Object.keys(req.headers).some(h=>proxied.test(h))
+// Project files, other windows and the local speech model stay with that browser.
+const localOnly=['/api/studio','/api/orca','/api/brave','/api/room-asr']
 const handler=async(req,res)=>{
  try{
- if(!allowedHosts.has(req.headers.host)||req.headers.origin&&!allowedOrigins.has(req.headers.origin))throw Error('Yerel erişim gerekli')
+ const host=req.headers.host,from=req.headers.origin
+ if(!local(req)&&!remoteHosts.has(host)||from&&from!=='http://'+host&&from!=='https://'+host)throw Error('Yerel erişim gerekli')
  res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('Content-Security-Policy',"default-src 'self'; connect-src 'self' blob:; script-src 'self' 'unsafe-inline' https://www.youtube.com/iframe_api https://www.youtube.com/s/player/ https://www.youtube.com/player_api; frame-src 'self' blob: https://www.youtube.com; img-src 'self' data: blob:; media-src 'self' blob:; style-src 'self' 'unsafe-inline'; frame-ancestors 'none'; object-src 'none'")
  const url=new URL(req.url,origin).pathname
  if(url.startsWith('/api/')){
  res.setHeader('Cache-Control','no-store');res.setHeader('Content-Type','application/json')
  if(req.headers['x-room']!==key||req.method!=='POST')throw Error('Pencereyi yenile')
+ if(localOnly.includes(url)&&(!local(req)||from!==origin))throw Error('Bu özellik yalnızca Boardroom’un çalıştığı bilgisayarda açılır')
  if(url==='/api/listen'){
  const pcm=[];let len=0
  for await(const chunk of req){len+=chunk.length;if(len>1100000)throw Error('Kayıt çok uzun');pcm.push(chunk)}
@@ -138,19 +144,12 @@ const handler=async(req,res)=>{
  let buf='';req.setEncoding('utf8');for await (let t of req){buf+=t;if(buf.length>5500000)throw Error('Veri çok uzun')}
  const d=JSON.parse(buf)
  if(url==='/api/agents')return res.end(JSON.stringify(agentOptions.list(!!ali)))
- if(url==='/api/orca'||url==='/api/brave'){
-  if(req.socket.remoteAddress!=='127.0.0.1'||req.headers.origin!==origin||req.headers.host!=='127.0.0.1:'+port)throw Error('Yalnızca yerel erişim')
-  return res.end(JSON.stringify(await require('../platform/index.cjs').use(url.slice(5))(d)))
- }
+ if(url==='/api/orca'||url==='/api/brave')return res.end(JSON.stringify(await require('../platform/index.cjs').use(url.slice(5))(d)))
  if(url==='/api/room-asr'){
-  if(req.socket.remoteAddress!=='127.0.0.1'||req.headers.origin!==origin)throw Error('Yerel erişim gerekli')
   const transcript=await require('../speech/room-asr.cjs')(d.audio?wav(d.audio).subarray(44):null)
   return res.end(JSON.stringify(transcript||{offline:true}))
  }
- if(url==='/api/studio'){
-  if(req.socket.remoteAddress!=='127.0.0.1'||req.headers.origin!==origin)throw Error('Kod stüdyosu yalnızca yerel pencerede açılır')
-  return res.end(JSON.stringify(await require('./studio.cjs')(d,res)))
- }
+ if(url==='/api/studio')return res.end(JSON.stringify(await require('./studio.cjs')(d,res)))
  if(url==='/api/status'){const s=ali?{version:ali.available()?'OMP':''}:await connections.status(!!d.check);return res.end(JSON.stringify({...s,voices:models.filter(m=>fs.existsSync('voices/supertonic-3/voice_styles/'+m+'.json'))}))}
  if(url==='/api/weather')return res.end(JSON.stringify(await weather().catch(()=>wait(700).then(weather)).catch(()=>wx.data?{...wx.data,stale:true}:{offline:true})))
  if(url==='/api/record')return res.end(JSON.stringify(record(d)))
@@ -186,7 +185,7 @@ const handler=async(req,res)=>{
  pipeline(fs.createReadStream(path),res,()=>{})
  }catch(err){
  if(res.headersSent||res.destroyed){res.destroy();return}
- res.writeHead(/geçersiz|gerekli|bilinmeyen|yenile|uzun/i.test(err.message)||err instanceof SyntaxError?400:503,{'Content-Type':'application/json','Cache-Control':'no-store'})
+ res.writeHead(/geçersiz|gerekli|bilinmeyen|yenile|uzun|yalnızca/i.test(err.message)||err instanceof SyntaxError?400:503,{'Content-Type':'application/json','Cache-Control':'no-store'})
  res.end(JSON.stringify({error:(err instanceof SyntaxError?'Geçersiz istek':err.message).slice(0,240),code:typeof err.code==='string'?err.code:undefined}))
  }
 }
