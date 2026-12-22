@@ -66,13 +66,18 @@ test('Desk help distinguishes named, team, return and hypothetical requests',()=
 
 test('Local YouTube launch rejects arbitrary URLs and never attaches to the profile',async t=>{
  const {createRequire}=await import('node:module')
- const require=createRequire(import.meta.url)
+ const require=createRequire(import.meta.url),fs=require('node:fs'),path=require('node:path')
  const {EventEmitter}=require('node:events')
  const bridge=require('../platform/windows/brave-window.cjs')
  const calls=[]
- t.mock.method(require('node:fs'),'existsSync',()=>true)
+ // A stand-in for the installed browser, so the test also runs where there is none.
+ const programs=fs.mkdtempSync(path.join(require('node:os').tmpdir(),'boardroom-')),before=process.env.ProgramFiles
+ const brave=path.join(programs,'BraveSoftware/Brave-Browser/Application/brave.exe')
+ fs.mkdirSync(path.dirname(brave),{recursive:true});fs.writeFileSync(brave,'')
+ process.env.ProgramFiles=programs
+ t.after(()=>{if(before===undefined)delete process.env.ProgramFiles;else process.env.ProgramFiles=before;fs.rmSync(programs,{recursive:true,force:true})})
  t.mock.method(require('node:child_process'),'spawn',(exe,args)=>{
-  calls.push(args)
+  calls.push([exe,...args])
   const child=new EventEmitter()
   child.unref=()=>{}
   queueMicrotask(()=>child.emit('spawn'))
@@ -82,7 +87,7 @@ test('Local YouTube launch rejects arbitrary URLs and never attaches to the prof
  for(const url of ['https://youtube.com.example.org/','https://youtube.com:8080/','http://youtu.be/id','https://user@youtube.com/'])await assert.rejects(open(url))
  const url='https://www.youtube.com/watch?v=sample'
  await open(url)
- assert.deepEqual(calls,[['--new-window',url]])
+ assert.deepEqual(calls,[[brave,'--new-window',url]])
 })
 
 test('Claude seat defaults to Opus and DeepSeek needs an explicit switch',async t=>{
